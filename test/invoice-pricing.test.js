@@ -77,3 +77,14 @@ test('invoice matches billed GST, coupon discount, and total for a discounted or
   assert.equal(placedOrder.total, 945);
   assertInvoiceMatchesBilled(placedOrder);
 });
+
+test('invoice preserves the reconciliation warning when stored billed total differs', function () {
+  const placedOrder = order([
+    { id: 1, sku: 'RICE-1', name: 'Rice', hsn: '1006', price: 640, qty: 1 }
+  ]);
+  placedOrder.total += 5;
+
+  const html = invoice.render(placedOrder);
+  assert.match(html, /Invoice computed total \(₹672\.00\).*differs from Order Ledger recorded total \(₹677\.00\) by -₹5\.00/);
+});
+
